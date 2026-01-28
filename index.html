@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>To Do List</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- bootrap icons -->
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  
+  <!-- Google Font Poppins -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+
+  @import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css");
+  
+  * {
+    font-family: 'Poppins', sans-serif;
+  }
+
+  #what-is-this{
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .todo-item span {
+    font-weight: 500;
+  }
+
+  .todo-item.done span {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  .todo-item button {
+    margin-left: auto;
+    font-weight: 600;
+  }
+  
+  
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .todo-item.done span {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .todo-item button {
+    margin-left: auto;
+  }
+  .logo-container {
+    display: flex;
+    justify-content: center;
+  }
+  img{
+      width:220px;
+  }
+    
+  </style>
+</head>
+
+<body>
+    <div class="logo-container">
+        <img class="mt-5" src="images/20260127_160108.png" alt=""/>
+    </div>
+  <!-- FORM -->
+  <form id="todoForm" class="m-3 p-3 border border-2 border-primary rounded-3">
+    <input
+      id="inputText"
+      class="form-control mb-2 border-0 border-bottom border-2 border-primary rounded-0"
+      type="text"
+      placeholder="What do you do?"
+      required
+    >
+    <button class="btn btn-primary w-100" type="submit">
+      Add Task
+    </button>
+  </form>
+
+  <!-- LIST -->
+  <div class="bg-primary rounded-2 text-white mx-3 p-3">
+    <div id="toDoList"></div>
+  </div>
+
+  <!-- MODAL -->
+   <!-- Button trigger modal -->
+  <div class="d-flex justify-content-center align-items-center" >
+    <button id="what-is-this" type="button" class="btn btn-primary mt-5 border rounded-5" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+      What's Is This<i class="bi bi-patch-question-fill ps-2"></i>
+    </button>
+  </div>
+
+<!-- Modal -->
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="staticBackdropLabel">What's Is This??</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Eng: A to-do list is a list of plans that helps us remember tasks that need to be done, from small ones to large ones.</p><br>
+        <p>Ind: Todo list adalah daftar rencana yang membantu kita mengingat tugas-tugas yang harus dilakukan, dari yang kecil hingga yang besar</p>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Okay</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-flex justify-content-center align-items-center" >
+  <button class="btn btn-primary rounded-5 py-2 px-3 mt-2" onclick="window.location.href='https://sociabuzz.com/naufal_12'">
+    <i class="bi bi-gift-fill"></i>
+  </button>
+</div>
+
+
+  <!-- SCRIPT -->
+  <script>
+    $(document).ready(function () {
+
+      // Load dari localStorage
+      loadTodo();
+
+      $("#todoForm").on("submit", function (e) {
+        e.preventDefault();
+
+        let text = $("#inputText").val().trim();
+        if (text === "") return;
+
+        addTodo(text);
+        saveTodo();
+
+        $("#inputText").val("");
+      });
+
+      function addTodo(text, done = false) {
+        const item = $(`
+          <div class="todo-item ${done ? 'done' : ''}">
+            <input type="checkbox" ${done ? 'checked' : ''}>
+            <span>${text}</span>
+            <button class="btn btn-sm btn-danger">✕</button>
+          </div>
+        `);
+
+        // Checkbox
+        item.find("input").on("change", function () {
+          item.toggleClass("done");
+          saveTodo();
+        });
+
+        // Delete
+        item.find("button").on("click", function () {
+          item.remove();
+          saveTodo();
+        });
+
+        $("#toDoList").append(item);
+      }
+
+      function saveTodo() {
+        let data = [];
+
+        $("#toDoList .todo-item").each(function () {
+          data.push({
+            text: $(this).find("span").text(),
+            done: $(this).hasClass("done")
+          });
+        });
+
+        localStorage.setItem("todos", JSON.stringify(data));
+      }
+
+      function loadTodo() {
+        let data = JSON.parse(localStorage.getItem("todos")) || [];
+        data.forEach(todo => addTodo(todo.text, todo.done));
+      }
+
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
